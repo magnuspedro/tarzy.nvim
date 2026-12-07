@@ -332,7 +332,7 @@ function M.load()
     vim.deepcopy(Config.options.spec),
   }
   specs[#specs + 1] = M.find_local_spec()
-  specs[#specs + 1] = { "magnuspedro/tarzy.nvim", name = "lazy.nvim" }
+  specs[#specs + 1] = { Config.self_repo, name = "lazy.nvim" }
 
   Config.spec:parse(specs)
 

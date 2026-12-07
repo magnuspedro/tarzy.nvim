@@ -264,6 +264,11 @@ M.options = {}
 ---@type string
 M.me = nil
 
+-- the repository of this plugin manager
+M.self_repo = "magnuspedro/tarzy.nvim"
+-- archive left by the bootstrap snippet, used to record the installed commit
+M.bootstrap_archive = ".tarzy-bootstrap.tar.gz"
+
 ---@type string
 M.mapleader = nil
 

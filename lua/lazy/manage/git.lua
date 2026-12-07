@@ -256,6 +256,29 @@ function M.get_origin(repo)
   return meta and meta.url
 end
 
+--- Record the commit of a copy that was installed by the bootstrap snippet,
+--- so it doesn't need to be downloaded again on the first update.
+---@param dir string
+---@param archive string the tarball the bootstrap snippet downloaded
+---@param repo string owner/name
+---@param branch string the branch that was downloaded
+function M.adopt(dir, archive, repo, branch)
+  if M.read(dir) then
+    return
+  end
+  local commit = require("lazy.manage.github").tarball_commit(archive)
+  if not commit then
+    return
+  end
+  M.write(dir, {
+    url = Config.options.git.url_format:format(repo),
+    repo = repo,
+    commit = commit,
+    branch = branch,
+    remote = { default_branch = branch, branches = { [branch] = commit }, etags = {} },
+  })
+end
+
 --- Refresh the remote information of a plugin from the GitHub API.
 --- Updates `meta.remote` in place and returns an error message on failure.
 ---@async

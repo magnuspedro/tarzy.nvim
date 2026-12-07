@@ -1,7 +1,7 @@
--- Lazy Bootstrapper
+-- tarzy.nvim Bootstrapper
 -- Usage:
 -- ```lua
--- load(vim.fn.system("curl -s https://raw.githubusercontent.com/folke/lazy.nvim/main/bootstrap.lua"))()
+-- load(vim.fn.system("curl -s https://raw.githubusercontent.com/magnuspedro/tarzy.nvim/main/bootstrap.lua"))()
 -- ```
 local M = {}
 
@@ -18,25 +18,26 @@ function M.setup()
     vim.env.LAZY_PATH = nil
   end
 
-  local lazypath = vim.env.LAZY_PATH or vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
+  local lazypath = vim.env.LAZY_PATH or vim.fn.stdpath("data") .. "/lazy/tarzy.nvim"
   if not vim.env.LAZY_PATH and not uv.fs_stat(lazypath) then
     vim.api.nvim_echo({
       {
-        "Cloning lazy.nvim\n\n",
+        "Downloading tarzy.nvim\n\n",
         "DiagnosticInfo",
       },
     }, true, {})
-    local lazyrepo = "https://github.com/folke/lazy.nvim.git"
-    local ok, out = pcall(vim.fn.system, {
-      "git",
-      "clone",
-      "--filter=blob:none",
-      lazyrepo,
-      lazypath,
-    })
+    vim.fn.mkdir(lazypath, "p")
+    -- the archive is kept until setup() has read the installed commit from it
+    local archive = lazypath .. "/.tarzy-bootstrap.tar.gz"
+    local url = "https://codeload.github.com/magnuspedro/tarzy.nvim/tar.gz/main"
+    local ok, out = pcall(vim.fn.system, { "curl", "-fsSL", "-o", archive, url })
+    if ok and vim.v.shell_error == 0 then
+      ok, out = pcall(vim.fn.system, { "tar", "-xzf", archive, "--strip-components=1", "-C", lazypath })
+    end
     if not ok or vim.v.shell_error ~= 0 then
+      vim.fn.delete(lazypath, "rf")
       vim.api.nvim_echo({
-        { "Failed to clone lazy.nvim\n", "ErrorMsg" },
+        { "Failed to download tarzy.nvim\n", "ErrorMsg" },
         { vim.trim(out or ""), "WarningMsg" },
         { "\nPress any key to exit...", "MoreMsg" },
       }, true, {})

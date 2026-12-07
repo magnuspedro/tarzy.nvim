@@ -98,6 +98,13 @@ function M.setup(spec, opts)
   Config.setup(opts)
   Util.track()
 
+  -- finish an install done by the bootstrap snippet
+  local archive = Config.me .. "/" .. Config.bootstrap_archive
+  if vim.uv.fs_stat(archive) then
+    pcall(require("lazy.manage.git").adopt, Config.me, archive, Config.self_repo, "main")
+    vim.uv.fs_unlink(archive)
+  end
+
   -- setup loader and handlers
   Loader.setup()
 
@@ -124,10 +131,17 @@ function M.bootstrap()
   local lazypath = vim.fn.stdpath("data") .. "/lazy/tarzy.nvim"
   if not (vim.uv or vim.loop).fs_stat(lazypath) then
     vim.fn.mkdir(lazypath, "p")
-    local archive = lazypath .. "/tarzy.tar.gz"
-    vim.fn.system({ "curl", "-fsSL", "-o", archive, "https://codeload.github.com/magnuspedro/tarzy.nvim/tar.gz/main" })
-    vim.fn.system({ "tar", "-xzf", archive, "--strip-components=1", "-C", lazypath })
-    vim.fn.delete(archive)
+    -- the archive is kept until setup() has read the installed commit from it
+    local archive = lazypath .. "/.tarzy-bootstrap.tar.gz"
+    local url = "https://codeload.github.com/magnuspedro/tarzy.nvim/tar.gz/main"
+    local out = vim.fn.system({ "curl", "-fsSL", "-o", archive, url })
+    if vim.v.shell_error == 0 then
+      out = vim.fn.system({ "tar", "-xzf", archive, "--strip-components=1", "-C", lazypath })
+    end
+    if vim.v.shell_error ~= 0 then
+      vim.fn.delete(lazypath, "rf")
+      error("Failed to download tarzy.nvim:\n" .. out)
+    end
   end
   vim.opt.rtp:prepend(lazypath)
 end

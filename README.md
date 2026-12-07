@@ -16,28 +16,29 @@ Everything else works like lazy.nvim: the same specs, lazy-loading, UI, lockfile
 local lazypath = vim.fn.stdpath("data") .. "/lazy/tarzy.nvim"
 if not (vim.uv or vim.loop).fs_stat(lazypath) then
   vim.fn.mkdir(lazypath, "p")
-  local archive = lazypath .. "/tarzy.tar.gz"
-  local out = vim.fn.system({
-    "curl", "-fsSL", "-o", archive,
-    "https://codeload.github.com/magnuspedro/tarzy.nvim/tar.gz/main",
-  })
+  -- tarzy.nvim reads the installed commit from the archive and then deletes it
+  local archive = lazypath .. "/.tarzy-bootstrap.tar.gz"
+  local url = "https://codeload.github.com/magnuspedro/tarzy.nvim/tar.gz/main"
+  local out = vim.fn.system({ "curl", "-fsSL", "-o", archive, url })
+  if vim.v.shell_error == 0 then
+    out = vim.fn.system({ "tar", "-xzf", archive, "--strip-components=1", "-C", lazypath })
+  end
   if vim.v.shell_error ~= 0 then
+    vim.fn.delete(lazypath, "rf")
     error("Failed to download tarzy.nvim:\n" .. out)
   end
-  vim.fn.system({ "tar", "-xzf", archive, "--strip-components=1", "-C", lazypath })
-  vim.fn.delete(archive)
 end
 vim.opt.rtp:prepend(lazypath)
 
 require("lazy").setup({
   spec = {
-    { "magnuspedro/tarzy.nvim" }, -- let tarzy.nvim update itself
     -- your plugins
   },
 })
 ```
 
-The Lua module is still called `lazy`, so existing lazy.nvim configurations keep working.
+tarzy.nvim updates itself like any other plugin. The Lua module is still called `lazy`,
+so existing lazy.nvim configurations keep working.
 
 ## GitHub token
 
@@ -68,42 +69,35 @@ Results are cached with ETags, so repeated checks of unchanged plugins don't use
 - Local changes inside plugin directories are not detected.
 - `git.log` only supports a commit count, like `{ "-8" }`.
 - Plugin directories that were cloned by lazy.nvim are downloaded again on the next `:Lazy update`.
+- `folke/lazy.nvim` in your spec is not needed: tarzy.nvim manages itself as `lazy.nvim`.
 
 The documentation below is from lazy.nvim and applies to tarzy.nvim as well.
 
 ---
 
+<div align="center"><p>
+    <a href="https://github.com/magnuspedro/tarzy.nvim/commits/main">
+      <img alt="Last commit" src="https://img.shields.io/github/last-commit/magnuspedro/tarzy.nvim?style=for-the-badge&logo=starship&color=8bd5ca&logoColor=D9E0EE&labelColor=302D41"/>
+    </a>
+    <a href="https://github.com/magnuspedro/tarzy.nvim/blob/main/LICENSE">
+      <img alt="License" src="https://img.shields.io/github/license/magnuspedro/tarzy.nvim?style=for-the-badge&logo=starship&color=ee999f&logoColor=D9E0EE&labelColor=302D41" />
+    </a>
+    <a href="https://github.com/magnuspedro/tarzy.nvim/stargazers">
+      <img alt="Stars" src="https://img.shields.io/github/stars/magnuspedro/tarzy.nvim?style=for-the-badge&logo=starship&color=c69ff5&logoColor=D9E0EE&labelColor=302D41" />
+    </a>
+    <a href="https://github.com/magnuspedro/tarzy.nvim/issues">
+      <img alt="Issues" src="https://img.shields.io/github/issues/magnuspedro/tarzy.nvim?style=for-the-badge&logo=bilibili&color=F5E0DC&logoColor=D9E0EE&labelColor=302D41" />
+    </a>
+</p></div>
+
 <h4 align="center">
+  lazy.nvim documentation:
   <a href="https://lazy.folke.io/installation">Install</a>
   ·
   <a href="https://lazy.folke.io/configuration">Configure</a>
   ·
   <a href="https://lazy.folke.io">Docs</a>
 </h4>
-
-<div align="center"><p>
-    <a href="https://github.com/folke/lazy.nvim/releases/latest">
-      <img alt="Latest release" src="https://img.shields.io/github/v/release/folke/lazy.nvim?style=for-the-badge&logo=starship&color=C9CBFF&logoColor=D9E0EE&labelColor=302D41&include_prerelease&sort=semver" />
-    </a>
-    <a href="https://github.com/folke/lazy.nvim/pulse">
-      <img alt="Last commit" src="https://img.shields.io/github/last-commit/folke/lazy.nvim?style=for-the-badge&logo=starship&color=8bd5ca&logoColor=D9E0EE&labelColor=302D41"/>
-    </a>
-    <a href="https://github.com/folke/lazy.nvim/blob/main/LICENSE">
-      <img alt="License" src="https://img.shields.io/github/license/folke/lazy.nvim?style=for-the-badge&logo=starship&color=ee999f&logoColor=D9E0EE&labelColor=302D41" />
-    </a>
-    <a href="https://github.com/folke/lazy.nvim/stargazers">
-      <img alt="Stars" src="https://img.shields.io/github/stars/folke/lazy.nvim?style=for-the-badge&logo=starship&color=c69ff5&logoColor=D9E0EE&labelColor=302D41" />
-    </a>
-    <a href="https://github.com/folke/lazy.nvim/issues">
-      <img alt="Issues" src="https://img.shields.io/github/issues/folke/lazy.nvim?style=for-the-badge&logo=bilibili&color=F5E0DC&logoColor=D9E0EE&labelColor=302D41" />
-    </a>
-    <a href="https://github.com/folke/lazy.nvim">
-      <img alt="Repo Size" src="https://img.shields.io/github/repo-size/folke/lazy.nvim?color=%23DDB6F2&label=SIZE&logo=codesandbox&style=for-the-badge&logoColor=D9E0EE&labelColor=302D41" />
-    </a>
-    <a href="https://twitter.com/intent/follow?screen_name=folke">
-      <img alt="follow on Twitter" src="https://img.shields.io/twitter/follow/folke?style=for-the-badge&logo=twitter&color=8aadf3&logoColor=D9E0EE&labelColor=302D41" />
-    </a>
-</div>
 
 
 
