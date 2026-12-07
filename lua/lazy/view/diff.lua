@@ -10,7 +10,9 @@ M.handlers = {
   ---@type LazyDiffFun
   browser = function(plugin, diff)
     if plugin.url then
-      local url = plugin.url:gsub("%.git$", "")
+      local repo = require("lazy.manage.github").repo(plugin.url)
+      local url = repo and ("https://" .. require("lazy.manage.github").host() .. "/" .. repo)
+        or plugin.url:gsub("%.git$", "")
       if diff.commit then
         Util.open(url .. "/commit/" .. diff.commit)
       else
@@ -21,43 +23,19 @@ M.handlers = {
     end
   end,
 
-  ---@type LazyDiffFun
-  ["diffview.nvim"] = function(plugin, diff)
-    local args
-    if diff.commit then
-      args = ("-C=%s"):format(plugin.dir) .. " " .. diff.commit .. "^!"
-    else
-      args = ("-C=%s"):format(plugin.dir) .. " " .. diff.from .. ".." .. diff.to
-    end
-    vim.cmd("DiffviewOpen " .. args)
-  end,
-
+  -- Plugins are installed without git history, so the other diff views
+  -- fall back to the GitHub compare view.
   ---@type LazyDiffFun
   git = function(plugin, diff)
-    local cmd = { "git" }
-    if diff.commit then
-      cmd[#cmd + 1] = "show"
-      cmd[#cmd + 1] = diff.commit
-    else
-      cmd[#cmd + 1] = "diff"
-      cmd[#cmd + 1] = diff.from
-      cmd[#cmd + 1] = diff.to
-    end
-    Util.float_cmd(cmd, { cwd = plugin.dir, filetype = "git" })
+    return M.handlers.browser(plugin, diff)
   end,
-
   ---@type LazyDiffFun
   terminal_git = function(plugin, diff)
-    local cmd = { "git" }
-    if diff.commit then
-      cmd[#cmd + 1] = "show"
-      cmd[#cmd + 1] = diff.commit
-    else
-      cmd[#cmd + 1] = "diff"
-      cmd[#cmd + 1] = diff.from
-      cmd[#cmd + 1] = diff.to
-    end
-    Util.float_term(cmd, { cwd = plugin.dir, interactive = false, env = { PAGER = "cat" } })
+    return M.handlers.browser(plugin, diff)
+  end,
+  ---@type LazyDiffFun
+  ["diffview.nvim"] = function(plugin, diff)
+    return M.handlers.browser(plugin, diff)
   end,
 }
 

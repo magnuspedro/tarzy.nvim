@@ -265,8 +265,11 @@ function M:diff(opts)
     elseif plugin._.updated then
       diff = vim.deepcopy(plugin._.updated)
     else
-      local info = assert(Git.info(plugin.dir))
-      local target = assert(Git.get_target(plugin))
+      local info = Git.info(plugin.dir)
+      local ok, target = pcall(Git.get_target, plugin)
+      if not (info and ok and target and target.commit) then
+        return
+      end
       diff = { from = info.commit, to = target.commit }
       if opts.hover and diff.from == diff.to then
         return

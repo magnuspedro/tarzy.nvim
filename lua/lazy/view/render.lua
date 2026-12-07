@@ -415,7 +415,7 @@ function M:diagnostics(plugin)
         message = "already up to date",
       })
     else
-      local version = Git.info(plugin.dir, true).version
+      local version = (Git.info(plugin.dir, true) or {}).version
       if version then
         self:diagnostic({
           message = "updated to " .. tostring(version),

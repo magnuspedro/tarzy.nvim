@@ -23,11 +23,14 @@ function M.update()
 
   for _, plugin in pairs(Config.plugins) do
     if not plugin._.is_local and plugin._.installed then
-      local info = assert(Git.info(plugin.dir))
-      M.lock[plugin.name] = {
-        branch = info.branch or assert(Git.get_branch(plugin)),
-        commit = assert(info.commit, "commit is nil"),
-      }
+      local info = Git.info(plugin.dir)
+      local branch = info and (info.branch or Git.get_branch(plugin))
+      if info and info.commit and branch then
+        M.lock[plugin.name] = {
+          branch = branch,
+          commit = info.commit,
+        }
+      end
     end
   end
 

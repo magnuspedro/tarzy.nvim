@@ -69,7 +69,13 @@ function M.check()
   start("lazy.nvim")
   info("{lazy.nvim} version `" .. Config.version .. "`")
 
-  M.have("git")
+  M.have("curl")
+  M.have("tar")
+  if require("lazy.manage.github").token() then
+    ok("GitHub token found")
+  else
+    info("No GitHub token found. Set `GITHUB_TOKEN` to raise the API rate limit (60 requests per hour without it)")
+  end
 
   local sites = vim.opt.packpath:get()
   local default_site = vim.fn.stdpath("data") .. "/site"

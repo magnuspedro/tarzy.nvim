@@ -30,11 +30,7 @@ M.defaults = {
     log = { "-8" }, -- show the last 8 commits
     timeout = 120, -- kill processes that take more than 2 minutes
     url_format = "https://github.com/%s.git",
-    -- lazy.nvim requires git >=2.19.0. If you really want to use lazy with an older version,
-    -- then set the below to false. This should work, but is NOT supported and will
-    -- increase downloads a lot.
-    filter = true,
-    -- rate of network related git operations (clone, fetch, checkout)
+    -- rate of network operations (download, fetch)
     throttle = {
       enabled = false, -- not enabled by default
       -- max 2 ops every 5 seconds
@@ -45,6 +41,17 @@ M.defaults = {
     -- Repeated update/check operations will not run again until this
     -- cooldown period has passed.
     cooldown = 0,
+  },
+  -- Plugins are downloaded as tarballs from GitHub, no git required.
+  github = {
+    host = "github.com",
+    api = "https://api.github.com",
+    -- tarball download url, used when no token is set (%s: owner/repo, %s: ref)
+    archive = "https://codeload.github.com/%s/tar.gz/%s",
+    -- token for the GitHub API. Raises the rate limit from 60 to 5000 requests per hour
+    -- and gives access to private repositories.
+    -- Defaults to the `GITHUB_TOKEN` or `GH_TOKEN` environment variable.
+    token = nil, ---@type string|fun():string?|nil
   },
   pkg = {
     enabled = true,
@@ -169,13 +176,9 @@ M.defaults = {
     colors = true,
   },
   diff = {
-    -- diff command <d> can be one of:
-    -- * browser: opens the github compare view. Note that this is always mapped to <K> as well,
-    --   so you can have a different command for diff <d>
-    -- * git: will run git diff and open a buffer with filetype git
-    -- * terminal_git: will open a pseudo terminal with git diff
-    -- * diffview.nvim: will open Diffview to show the diff
-    cmd = "git",
+    -- diff command <d>. Plugins are installed without git history,
+    -- so diffs are always shown in the GitHub compare view in the browser.
+    cmd = "browser",
   },
   checker = {
     -- automatically check for plugin updates

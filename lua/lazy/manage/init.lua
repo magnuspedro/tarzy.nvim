@@ -81,7 +81,7 @@ function M.install(opts)
   return M.run({
     pipeline = {
       "plugin.exists",
-      "git.clone",
+      { "git.clone", lockfile = opts.lockfile },
       { "git.checkout", lockfile = opts.lockfile },
       "plugin.docs",
       {
