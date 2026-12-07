@@ -363,9 +363,9 @@ M.origin = {
     local origin = Git.get_origin(self.plugin.dir)
     if opts.check then
       if not origin then
-        self:error({
+        self:warn({
           "This plugin was not installed by tarzy.nvim.",
-          "Please run update to reinstall it",
+          "Run update to download it again",
         })
         return
       end

@@ -245,8 +245,10 @@ function M.update_state()
       plugin._.is_local = true
       plugin._.installed = true -- local plugins are managed by the user
     elseif plugin.dir:find(Config.options.root .. "/", 1, true) == 1 then
-      plugin._.installed = installed[plugin.name] ~= nil
-      installed[plugin.name] = nil
+      -- use the directory name, since it can differ from the plugin name (lazy.nvim itself)
+      local dirname = plugin.dir:sub(#Config.options.root + 2):gsub("/+$", "")
+      plugin._.installed = installed[dirname] ~= nil
+      installed[dirname] = nil
     else
       plugin._.is_local = true
       plugin._.installed = vim.fn.isdirectory(plugin.dir) == 1
@@ -330,7 +332,7 @@ function M.load()
     vim.deepcopy(Config.options.spec),
   }
   specs[#specs + 1] = M.find_local_spec()
-  specs[#specs + 1] = { "folke/lazy.nvim" }
+  specs[#specs + 1] = { "magnuspedro/tarzy.nvim", name = "lazy.nvim" }
 
   Config.spec:parse(specs)
 

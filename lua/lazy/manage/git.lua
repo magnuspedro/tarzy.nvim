@@ -287,7 +287,9 @@ function M.fetch(plugin, meta, opts)
     end
   end
 
-  if opts.head ~= false then
+  -- the branch head is not needed for plugins pinned to a commit, tag or with `pin`
+  local pinned = plugin.commit or plugin.tag or plugin.pin
+  if opts.head ~= false and (not pinned or Config.options.checker.check_pinned) then
     local function head(retry)
       local branch = assert(M.get_branch(plugin, meta))
       local key = "branch:" .. branch
